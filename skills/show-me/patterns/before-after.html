@@ -1,0 +1,86 @@
+<!doctype html>
+<!-- Pattern: before / after with a toggle. For a bug fix, refactor or behaviour change.
+     Both states sit in one grid cell, so the frame height never jumps. The default tab is the
+     result ("after"); "before" is one tap away. Hebrew: dir="rtl" lang="he", ph-arrow-left. -->
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+</head><body>
+<div class="flex flex-col gap-3">
+
+  <div class="flex items-center gap-2 text-[15px] font-semibold">
+    <i class="ph-fill ph-check-circle text-xl text-[var(--success)]"></i>
+    Fixed: a double tap on "Pay" no longer charges twice
+  </div>
+  <p class="text-sm leading-relaxed text-[var(--muted-foreground)]">Until now, two quick taps on "Pay" sent two orders to the server and the customer was charged twice. Now the button locks on the first tap, and the server rejects an order it already has.</p>
+
+  <div role="tablist" class="flex self-start gap-0.5 rounded-[var(--radius)] border border-[var(--border)] p-0.5 text-sm">
+    <button role="tab" data-tab="before" class="min-h-9 cursor-pointer rounded-[calc(var(--radius)-2px)] px-3 text-[var(--muted-foreground)] transition-colors aria-selected:bg-[var(--muted)] aria-selected:font-medium aria-selected:text-[var(--foreground)]">Before the fix</button>
+    <button role="tab" data-tab="after" class="min-h-9 cursor-pointer rounded-[calc(var(--radius)-2px)] px-3 text-[var(--muted-foreground)] transition-colors aria-selected:bg-[var(--muted)] aria-selected:font-medium aria-selected:text-[var(--foreground)]">After the fix</button>
+  </div>
+
+  <div class="grid">
+    <section data-panel="before" class="[grid-area:1/1] flex flex-col gap-2 transition-opacity duration-200 data-[on=false]:invisible data-[on=false]:opacity-0">
+      <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] gap-1.5">
+        <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-3">
+          <i class="ph-duotone ph-hand-tap text-2xl text-[var(--chart-1)]"></i>
+          <div class="mt-1.5 text-sm font-medium">Two taps</div>
+          <div class="text-xs text-[var(--muted-foreground)]">A third of a second apart</div>
+        </div>
+        <i class="ph ph-arrow-right self-center text-[var(--muted-foreground)]"></i>
+        <div class="rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--destructive)_45%,transparent)] bg-[var(--card)] p-3">
+          <i class="ph-duotone ph-hard-drives text-2xl text-[var(--chart-3)]"></i>
+          <div class="mt-1.5 text-sm font-medium">The server</div>
+          <div class="text-xs font-medium text-[var(--destructive)]">Gets 2 orders</div>
+        </div>
+        <i class="ph ph-arrow-right self-center text-[var(--muted-foreground)]"></i>
+        <div class="rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--destructive)_45%,transparent)] bg-[var(--destructive-surface)] p-3">
+          <i class="ph-duotone ph-credit-card text-2xl text-[var(--destructive)]"></i>
+          <div class="mt-1.5 text-sm font-medium">Customer's card</div>
+          <div class="text-xs font-medium text-[var(--destructive)]">Charged twice</div>
+        </div>
+      </div>
+      <div class="flex gap-2 rounded-[var(--radius)] bg-[var(--destructive-surface)] p-3 text-sm leading-relaxed">
+        <i class="ph ph-x-circle shrink-0 pt-0.5 text-lg text-[var(--destructive)]"></i>
+        <span>The button stayed active until the server answered, and the server had no way to tell the two requests were the same order.</span>
+      </div>
+    </section>
+
+    <section data-panel="after" class="[grid-area:1/1] flex flex-col gap-2 transition-opacity duration-200 data-[on=false]:invisible data-[on=false]:opacity-0">
+      <div class="grid grid-cols-[1fr_auto_1fr_auto_1fr] gap-1.5">
+        <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-3">
+          <i class="ph-duotone ph-hand-tap text-2xl text-[var(--chart-1)]"></i>
+          <div class="mt-1.5 text-sm font-medium">Two taps</div>
+          <div class="text-xs text-[var(--muted-foreground)]">The second is ignored, the button is locked</div>
+        </div>
+        <i class="ph ph-arrow-right self-center text-[var(--muted-foreground)]"></i>
+        <div class="rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-[var(--card)] p-3">
+          <i class="ph-duotone ph-hard-drives text-2xl text-[var(--chart-3)]"></i>
+          <div class="mt-1.5 text-sm font-medium">The server</div>
+          <div class="text-xs font-medium text-[var(--success)]">Gets one order</div>
+        </div>
+        <i class="ph ph-arrow-right self-center text-[var(--muted-foreground)]"></i>
+        <div class="rounded-[var(--radius)] border border-[color-mix(in_srgb,var(--success)_45%,transparent)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] p-3">
+          <i class="ph-duotone ph-credit-card text-2xl text-[var(--success)]"></i>
+          <div class="mt-1.5 text-sm font-medium">Customer's card</div>
+          <div class="text-xs font-medium text-[var(--success)]">Charged once</div>
+        </div>
+      </div>
+      <div class="flex gap-2 rounded-[var(--radius)] bg-[color-mix(in_srgb,var(--success)_10%,transparent)] p-3 text-sm leading-relaxed">
+        <i class="ph ph-shield-check shrink-0 pt-0.5 text-lg text-[var(--success)]"></i>
+        <span>Every order carries a one-time id, so even if the same request arrives twice (on a slow network, say), the server charges once.</span>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+const set = t => {
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-selected', b.dataset.tab === t));
+  document.querySelectorAll('[data-panel]').forEach(p => p.dataset.on = p.dataset.panel === t);
+};
+document.querySelectorAll('[data-tab]').forEach(b => b.addEventListener('click', () => set(b.dataset.tab)));
+set('after');
+</script>
+</body></html>

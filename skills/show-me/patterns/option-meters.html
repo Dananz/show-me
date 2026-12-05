@@ -1,0 +1,50 @@
+<!doctype html>
+<!-- Pattern: option cards with meters. For "what if we set X to...": 3 or 4 values side by side,
+     each scored on the same 2 to 3 measures, in words first with a small bar under each word.
+     Every bar means "longer is better", so a long bar is always good news. A scale of values keeps
+     its natural order (smallest first); the recommended one gets the tag and the tinted card.
+     Static on purpose: no slider, the whole comparison is visible at a glance. -->
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+</head><body>
+<div class="flex flex-col gap-3">
+
+  <div class="flex items-center gap-2 text-[15px] font-semibold">
+    <i class="ph-fill ph-check-circle text-xl text-[var(--success)]"></i>
+    Recommended: cache the menu for 10 minutes
+  </div>
+  <p class="text-sm leading-relaxed text-[var(--muted-foreground)]">The cache keeps a copy of the menu so the database isn't asked on every page load. The longer the copy lives, the faster the page, but the later a restaurant's change reaches customers.</p>
+
+  <div id="opts" class="grid gap-2 grid-cols-[repeat(auto-fit,minmax(150px,1fr))]"></div>
+</div>
+<script>
+// Keep labels and words short (1 to 2 words) so every card's rows line up at 4 across.
+// All text is in backtick strings, so apostrophes and quotes are safe.
+const measures = [[`ph-lightning`, `Page speed`], [`ph-database`, `Database load`], [`ph-clock-countdown`, `Goes live`]];
+// [title, recommended, [[word, tone, bar % where longer = better] per measure], one-line verdict]
+const opts = [
+  [`No cache`, false, [[`Slow`, `warning`, 18], [`Heavy`, `warning`, 10], [`Instantly`, `success`, 100]], `Every load hits the database, and at lunchtime that slows everyone down.`],
+  [`10 minutes`, true, [[`Fast`, `success`, 86], [`Light`, `success`, 92], [`In 10 min`, `success`, 78]], `Fast and light, and a new price reaches customers within 10 minutes.`],
+  [`1 hour`, false, [[`Fast`, `success`, 89], [`Tiny`, `success`, 97], [`In an hour`, `warning`, 45]], `Barely faster, but a sold-out dish stays on the menu for up to an hour.`],
+  [`1 day`, false, [[`Fast`, `success`, 91], [`Tiny`, `success`, 99], [`Tomorrow`, `destructive`, 8]], `A price changed this morning reaches customers only tomorrow.`],
+];
+const ui = { recommended: `Recommended` };
+document.getElementById('opts').innerHTML = opts.map(([title, rec, vals, verdict]) => `
+  <div class="relative flex flex-col gap-2.5 rounded-[var(--radius)] border p-3 ${rec ? 'border-[color-mix(in_srgb,var(--success)_50%,transparent)] bg-[color-mix(in_srgb,var(--success)_7%,var(--card))]' : 'border-[var(--border)] bg-[var(--card)]'}">
+    ${rec ? `<span class="absolute -top-2.5 end-3 rounded-[calc(var(--radius)-6px)] bg-[var(--success)] px-1.5 py-0.5 text-[11px] font-medium text-[var(--background)]">${ui.recommended}</span>` : ''}
+    <div class="text-base font-semibold">${title}</div>
+    ${vals.map(([word, tone, pct], k) => `
+      <div>
+        <div class="flex items-center justify-between gap-1 text-[11px]">
+          <span class="flex items-center gap-1 text-[var(--muted-foreground)]"><i class="ph-duotone ${measures[k][0]}"></i>${measures[k][1]}</span>
+          <span class="font-medium" style="color:var(--${tone})">${word}</span>
+        </div>
+        <div class="mt-1 h-1 overflow-hidden rounded-full bg-[color-mix(in_srgb,var(--foreground)_10%,transparent)]"><div class="h-full rounded-full" style="width:${pct}%;background:var(--${tone})"></div></div>
+      </div>`).join('')}
+    <div class="mt-auto border-t border-[var(--border)] pt-2 text-xs leading-relaxed text-[var(--muted-foreground)]">${verdict}</div>
+  </div>`).join('');
+</script>
+</body></html>

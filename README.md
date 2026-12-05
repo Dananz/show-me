@@ -1,6 +1,6 @@
 # show-me
 
-An agent skill that answers visually inside [T3 Code](https://github.com/pingdotgg/t3code). Replies become small inline HTML renders: Phosphor icons, colors that always mean the same thing, card sections, and flowcharts when something flows. Code never goes inside the HTML. It stays in normal fenced blocks, linked to the render by numbered badges.
+An agent skill that answers visually inside [T3 Code](https://github.com/pingdotgg/t3code). Replies become small inline HTML renders: Phosphor icons, colors that always mean the same thing, and a shape picked for the answer: cards, flowcharts, before/after toggles, step-through sequence diagrams, timelines and option comparisons. Code never goes inside the HTML. It stays in normal fenced blocks, linked to the render by numbered badges.
 
 ![A show-me reply: progress, a flowchart, two cards and a question](assets/demo.png)
 
@@ -131,10 +131,12 @@ Then ask for something and say `show me`. It stays on for the session. Say `stop
 
 - **Result first, then one plain sentence** of context, so someone who wasn't following still gets it.
 - **Color means one thing:** green done, amber tradeoff, red broken, blue info. Theme variables only, so light and dark both work.
+- **The shape fits the answer:** a fix gets a before/after toggle, a flow between services gets a sequence diagram you can step through, performance gets a hero number and a timeline, a "what if" setting gets option cards scored side by side.
 - **Flowcharts** for anything with order or branches (plain cards for linear steps, Mermaid for branches).
-- **Asks look like asks:** a decision you need to make gets its own card with the options spelled out.
+- **Small, calm interaction:** tabs and Back / Next only, and the first state always tells the whole story. No sliders.
+- **Decisions go through the agent's question tool,** with the full context in the question, never a card you have to answer by typing.
 - **Code stays text:** T3 stacks every render above the reply, so code goes below in fenced blocks, matched to the render by ① ② ③.
-- **Hebrew / RTL** support: `dir="rtl"`, flipped arrows, `RL` flowcharts.
+- **Hebrew / RTL** support: `dir="rtl"`, flipped arrows, `RL` flowcharts, and patterns that flip by themselves.
 
 Inspired by the [i-have-adhd](https://github.com/ayghri/i-have-adhd) skill for actionable, low-friction answers.
 
@@ -142,6 +144,7 @@ Inspired by the [i-have-adhd](https://github.com/ayghri/i-have-adhd) skill for a
 
 - `skills/show-me/SKILL.md`: the rules.
 - `skills/show-me/template.html`: a starter render with cards, a linear flow, a progress row and a Mermaid chart.
+- `skills/show-me/patterns/`: working renders to copy, one per shape (`before-after`, `sequence`, `bento-timeline`, `option-meters`).
 - Per-agent manifests: `.claude-plugin/` (Claude Code, Grok, OMP), `plugin.json` (Codex, Antigravity), `.agents/plugins/marketplace.json` (Codex marketplace), `gemini-extension.json` + `GEMINI.md`, `qwen-extension.json`, `kimi.plugin.json`, `package.json` (Pi).
 
 ## Requirements

@@ -1,0 +1,106 @@
+<!doctype html>
+<!-- Pattern: sequence diagram with step-through. For a flow between 3 or 4 actors (app, server,
+     email, webhook...). Replaces Mermaid for this case. Edit only `lanes` and `steps`.
+     The first state shows every arrow, so it carries the whole answer without a tap.
+     Arrow and caret directions follow <html dir>, so it works in Hebrew as is. Max 5 steps, 4 lanes. -->
+<html><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/duotone/style.css">
+</head><body>
+<div class="flex flex-col gap-3">
+
+  <div class="flex items-center gap-2 text-[15px] font-semibold">
+    <i class="ph-fill ph-info text-xl text-[var(--info)]"></i>
+    How sign-in with an email link works
+  </div>
+  <p class="text-sm leading-relaxed text-[var(--muted-foreground)]">There is no password: the server emails a one-time link, and opening it proves the address belongs to the user. Five steps between four parties.</p>
+
+  <div class="rounded-[var(--radius)] border border-[var(--border)] bg-[var(--card)] p-3">
+    <div class="grid grid-cols-4" id="heads"></div>
+    <div class="relative mt-2">
+      <div class="pointer-events-none absolute inset-0 grid grid-cols-4" id="lifelines"></div>
+      <div id="rows" class="relative grid grid-cols-4 gap-y-1.5 py-1"></div>
+    </div>
+  </div>
+
+  <div class="grid" id="captions"></div>
+
+  <div class="flex items-center justify-between gap-2">
+    <button id="prev" class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-[var(--radius)] px-2.5 text-sm text-[var(--muted-foreground)] transition-colors hover:bg-[var(--muted)] hover:text-[var(--foreground)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"></button>
+    <div id="dots" class="flex items-center"></div>
+    <button id="next" class="inline-flex min-h-9 cursor-pointer items-center gap-1 rounded-[var(--radius)] px-2.5 text-sm font-medium text-[var(--foreground)] transition-colors hover:bg-[var(--muted)] disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent"></button>
+  </div>
+</div>
+<script>
+// All text is in backtick strings, so apostrophes and quotes are safe.
+const lanes = [
+  [`ph-user`, `User`], [`ph-device-mobile`, `App`], [`ph-hard-drives`, `Server`], [`ph-envelope-simple`, `Email`],
+];
+// [from lane, to lane (1-based), short arrow label, full sentence for the caption]
+const steps = [
+  [1, 2, `Types email`, `The user types their email address and taps "Send me a link".`],
+  [2, 3, `Asks for a link`, `The app asks the server for a sign-in link for that address. The user isn't signed in yet.`],
+  [3, 4, `Sends the link`, `The server emails a one-time link that works for 15 minutes, so a leaked link is useless tomorrow.`],
+  [4, 2, `Link opened`, `The user taps the link in the email, and it opens the app on the right screen.`],
+  [3, 2, `Approves, signs in`, `The server checks the link is valid and unused, and hands the app a session. The user is in.`],
+];
+const overview = `All five steps, from typing the email to being signed in. "Next" highlights one step and explains it.`;
+const ui = { prev: `Back`, next: `Next`, step: `Step` };
+
+const rtl = document.documentElement.dir === 'rtl';
+const toEnd = rtl ? 'ph-caret-left' : 'ph-caret-right', toStart = rtl ? 'ph-caret-right' : 'ph-caret-left';
+
+document.getElementById('heads').innerHTML = lanes.map(([ic, name]) => `
+  <div class="flex flex-col items-center gap-1">
+    <span class="inline-flex size-8 items-center justify-center rounded-full bg-[var(--muted)]"><i class="ph-duotone ${ic} text-lg text-[var(--foreground)]"></i></span>
+    <span class="text-xs font-medium">${name}</span>
+  </div>`).join('');
+document.getElementById('lifelines').innerHTML = lanes.map(() =>
+  `<div class="flex justify-center"><div class="w-0 border-s border-dashed border-[var(--border)]"></div></div>`).join('');
+
+document.getElementById('rows').innerHTML = steps.map(([a, b, label], i) => {
+  const lo = Math.min(a, b), hi = Math.max(a, b), n = hi - lo + 1, fwd = b > a;
+  const line = `<div class="h-[1.5px] flex-1 bg-current"></div>`;
+  const head = fwd ? `<i class="ph-fill ${toEnd} -ms-1.5 text-sm"></i>` : `<i class="ph-fill ${toStart} -me-1.5 text-sm"></i>`;
+  return `
+  <div data-row="${i + 1}" data-s="all" class="text-[var(--muted-foreground)] transition-[opacity,color] duration-200 data-[s=dim]:opacity-25 data-[s=on]:text-[var(--primary)]" style="grid-column:${lo}/${hi + 1};grid-row:${i + 1}">
+    <div style="margin-inline:calc(50% / ${n})">
+      <div class="mb-0.5 flex items-center justify-center gap-1 text-[11px] leading-tight">
+        <span class="inline-flex size-4 shrink-0 items-center justify-center rounded-full border border-current text-[10px] tabular-nums">${i + 1}</span>
+        <span class="text-[var(--foreground)]">${label}</span>
+      </div>
+      <div class="flex items-center">${fwd ? line + head : head + line}</div>
+    </div>
+  </div>`;
+}).join('');
+
+const caps = [overview, ...steps.map(s => s[3])];
+document.getElementById('captions').innerHTML = caps.map((t, i) => `
+  <div data-cap="${i}" class="[grid-area:1/1] flex gap-2 rounded-[var(--radius)] bg-[var(--muted)] p-3 text-sm leading-relaxed transition-opacity duration-200 data-[on=false]:invisible data-[on=false]:opacity-0">
+    ${i === 0 ? '<i class="ph ph-path shrink-0 pt-0.5 text-lg text-[var(--muted-foreground)]"></i>'
+              : `<span class="mt-0.5 inline-flex size-5 shrink-0 items-center justify-center rounded-full bg-[var(--primary)] text-[11px] font-semibold text-[var(--primary-foreground)] tabular-nums">${i}</span>`}
+    <span>${t}</span>
+  </div>`).join('');
+
+document.getElementById('dots').innerHTML = steps.map((_, i) => `
+  <button data-dot="${i + 1}" aria-label="${ui.step} ${i + 1}" class="group cursor-pointer p-1.5"><span class="block size-2 rounded-full bg-[var(--border)] transition-colors group-data-[on=true]:bg-[var(--primary)]"></span></button>`).join('');
+document.getElementById('prev').innerHTML = `<i class="ph ${toStart}"></i>${ui.prev}`;
+document.getElementById('next').innerHTML = `${ui.next}<i class="ph ${toEnd}"></i>`;
+
+let cur = 0;
+const show = c => {
+  cur = c;
+  document.querySelectorAll('[data-row]').forEach(r => r.dataset.s = c === 0 ? 'all' : (+r.dataset.row === c ? 'on' : 'dim'));
+  document.querySelectorAll('[data-cap]').forEach(x => x.dataset.on = +x.dataset.cap === c);
+  document.querySelectorAll('[data-dot]').forEach(d => d.dataset.on = +d.dataset.dot === c);
+  document.getElementById('prev').disabled = c === 0;
+  document.getElementById('next').disabled = c === steps.length;
+};
+document.getElementById('prev').onclick = () => show(Math.max(0, cur - 1));
+document.getElementById('next').onclick = () => show(Math.min(steps.length, cur + 1));
+document.querySelectorAll('[data-dot]').forEach(d => d.onclick = () => show(+d.dataset.dot));
+show(0);
+</script>
+</body></html>

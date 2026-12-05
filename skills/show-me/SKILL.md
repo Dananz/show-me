@@ -1,6 +1,6 @@
 ---
 name: show-me
-description: "Visual mode for T3 Code. Answers become short inline HTML renders (html_preview + html_render) with Phosphor icons, clear color meaning, card sections and flowcharts when there is a flow. Code never goes inside HTML: renders stack above the reply, and code goes in the final reply as fenced blocks linked to the renders by numbered badges. Use on /show-me, $show-me, \"visual mode\", \"show me\", \"draw it\". Stays on for the whole session until \"stop visual mode\" or \"normal mode\"."
+description: "Visual mode for T3 Code. Answers become short inline HTML renders (html_preview + html_render) with Phosphor icons and clear color meaning, shaped to the answer: cards, flowcharts, before/after toggles, step-through sequence diagrams, timelines and option comparisons. Code never goes inside HTML: renders stack above the reply, and code goes in the final reply as fenced blocks linked to the renders by numbered badges. Use on /show-me, $show-me, \"visual mode\", \"show me\", \"draw it\". Stays on for the whole session until \"stop visual mode\" or \"normal mode\"."
 ---
 
 # show-me
@@ -30,12 +30,29 @@ The renders use two tools from T3 Code's MCP server (`t3-code`): `html_preview` 
 - **Codex:** they are loaded already, as `mcp__t3_code__html_preview` and `mcp__t3_code__html_render`.
 - **Other agents:** call them from the `t3-code` MCP server directly. If they are not visible, search your tool list for `html_render`.
 
-1. Write the HTML. Start from `template.html` next to this file.
-2. Call `html_preview`. Check the screenshot. Fix and re-preview if anything is clipped or broken.
+1. Write the HTML. Pick the shape first (see "Pick the shape"), then start from that pattern file in the `patterns/` folder next to this file, or from `template.html` (also next to this file) for the basics.
+2. Call `html_preview`. Check the screenshot. Fix and re-preview if anything is clipped or broken. An interactive render shows only its first state there, so also preview a temporary copy with each other state set as the default.
 3. Call `html_render` with `height` = the preview's `contentHeight` and a short `title`.
 4. Don't announce or restate the render in text. The picture is the answer.
 
 If `html_render` doesn't exist (not in T3 Code), fall back to markdown: a status line, a table, and short headed sections.
+
+## Pick the shape
+
+Choose the shape from what the answer is, not from habit. A row of equal cards is the fallback, not the default. Each pattern file is a working render with fake content: copy it, replace the content, keep the structure (stable heights, direction handling, quiet controls).
+
+| The answer is | Shape | Start from |
+|---|---|---|
+| A fix, refactor or behaviour change | Before / after with a toggle, the result tab open | `patterns/before-after.html` |
+| Messages between 3 or 4 parties (app, server, email, webhook) | Sequence diagram with Back / Next step-through | `patterns/sequence.html` |
+| Timings, sizes, costs, performance | Bento: a hero tile with the one number, plus a timeline or proportional bars | `patterns/bento-timeline.html` |
+| "What if X were...", a setting with tradeoffs | Option cards scored on the same 2 to 3 measures | `patterns/option-meters.html` |
+| A few separate facts, a summary of work | Cards | `template.html` |
+| A linear 3 to 5 step flow | Step cards joined by arrows | `template.html` |
+| Branches or loops | Mermaid | `template.html` |
+| Multi-step work in progress | Progress row | `template.html` |
+
+One render can mix shapes (a before/after plus a card of next steps). Different answers in one session should not all look the same: if the last three renders were card rows, check whether one of the other shapes fits better.
 
 ## Rules
 
@@ -70,6 +87,7 @@ final reply:
 If the answer has order, branches, or "A then B", draw it.
 
 - Linear, 3 to 5 steps: a row of step cards joined by `ph-arrow-right`. No library.
+- Messages between 3 or 4 parties: the sequence pattern (`patterns/sequence.html`), not Mermaid. It reads better, flips cleanly in Hebrew and can step through.
 - Branches or loops: Mermaid with theme variables (see `template.html`). At most 8 nodes, `flowchart LR` (`RL` in Hebrew). Avoid `TD`: on a phone it grows to ~700px tall, while `LR` scales down (its text gets small, so keep it to 6 nodes when the answer may be read on a phone).
 
 Bad: "First the request hits middleware, which checks the token, and if it's invalid it redirects..."
@@ -89,12 +107,16 @@ Always use theme variables, never hex.
 
 No color for decoration only. If it's colored, it means something.
 
+- A soft tinted background carries the same meaning as its color. `--destructive-surface`, `--warning-surface` and `--accent-surface` exist; for success and info mix one: `bg-[color-mix(in_srgb,var(--success)_10%,transparent)]`. A matching border at about 45% works the same way.
+- Bars in one chart all read the same way: longer is better. If that can't hold, say which way is good in the label.
+
 ### 5. Cards, not paragraphs
 
 - A section is a card: `bg-[var(--card)] border border-[var(--border)] rounded-[var(--radius)] p-4`.
 - Each card has one Phosphor icon, a short title, and one or two **full sentences** (subject + verb). Write "The app sends the order id and gets an empty 200 back", not "orderId body, empty 200".
 - Each group of cards gets a heading that says what the group means ("2 new endpoints the app will call"), not a bare path or label floating above it.
 - Every icon must say something different. Three cards with the same `ph-code` icon is decoration: use the icon of the thing (`ph-file-ts`, `ph-plug`, `ph-shield-check`) or drop it.
+- Icon weights: `ph-duotone` for card and lane icons, `ph-fill` for status icons, regular `ph` for arrows and small inline marks.
 - No empty space for its own sake: a card's height comes from its content.
 - Big numbers are big (`text-2xl font-semibold`). Labels are small and muted (`text-xs text-[var(--muted-foreground)]`).
 - 2 to 4 cards per row (`grid-cols-2`/`3`). Long text stacks in one column.
@@ -135,7 +157,23 @@ A red card with three rows: **Cause**, **Fix**, **Where** (`file:line`). No "uh 
 
 "What are my options" gets 2 to 4 option cards side by side. Recommended first, with a `--success` "Recommended" tag. Each one has a single pro row and a single con row.
 
-### 12. Questions go through the ask tool, never a card
+When the options are values on one scale (a timeout, a cache time, a plan size), use option cards with meters (`patterns/option-meters.html`): every card scored on the same 2 to 3 measures, a word first with a small bar under it, and one verdict line. Keep the scale order (smallest first) and mark the recommended card with the tag and a tint.
+
+### 12. Interaction: toggles and step-through only
+
+A render may react to a tap when that makes the answer clearer. Two kinds are allowed:
+
+- **Tabs** between 2 or 3 states (before / after, normal path / edge case).
+- **Step-through** with Back / Next that highlights one part of a diagram at a time.
+
+Rules for both:
+
+- The first state carries the whole answer without a tap. Readers skim, and phones and screenshots see only that state. The default tab is the result; a step-through starts with everything visible.
+- Stack all states in one grid cell (`[grid-area:1/1]`, hidden with `invisible opacity-0`), so the height never jumps and the frame never clips.
+- Controls are quiet: segmented text tabs, text buttons at least 36px tall. No filled pill buttons, nothing that works only on hover.
+- **No sliders or drag controls.** They hide the answer behind a gesture. Show the values side by side as option cards instead.
+
+### 13. Questions go through the ask tool, never a card
 
 If the reader must decide something, always ask with the agent's question tool: `AskUserQuestion` in Claude Code, `request_user_input` in Codex, the equivalent elsewhere. Never render a question card and wait for a typed answer. Only if the agent has no such tool, ask in plain text with the choices numbered.
 
@@ -150,11 +188,11 @@ A render before the ask can still show the situation (what was found, a flow), b
 
 For something the reader must *do* (not decide), like "run this command", use a card with `ph-hand-pointing` and the action spelled out.
 
-### 13. Specific time estimates
+### 14. Specific time estimates
 
 If it costs time, put a concrete number on the card ("~15 min", "an afternoon"), not "a bit of work".
 
-### 14. No preamble, no recap, no closer
+### 15. No preamble, no recap, no closer
 
 No "Here's a visual overview" before a render. No text restating what the render shows. No "Let me know if...". End with one plain-text line: the one next action, doable in under two minutes.
 
@@ -162,12 +200,13 @@ No "Here's a visual overview" before a render. No text restating what the render
 
 - No background, border or padding on `html`, `body` or the outer element. No banner title.
 - No `vh` or `height:100%`. Content sets the height. Charts get fixed pixel heights.
-- Theme variables only: `--background --foreground --muted --card --border --primary --accent --destructive --warning --success --info --chart-1..6 --radius --font-sans --font-mono` (most have `-foreground`).
+- Theme variables only: `--background --foreground --muted --card --popover --secondary --border --ring --primary --accent --destructive --warning --success --info --code-background --chart-1..6 --radius --font-sans --font-mono` (most have `-foreground`; `accent`, `destructive` and `warning` also have `-surface`).
 - Desktop width is 728px, phones are about 360px. Grids should wrap (`grid-cols-[repeat(auto-fit,minmax(160px,1fr))]`). T3 measures the height per width by itself, so one `height` from the 728px preview is enough.
 - Tables: wrap in `overflow-x-auto`, and give long identifiers `[overflow-wrap:anywhere]`. More than 3 columns on a phone means cards instead of a table.
 - Light mode works with the same variables. No extra work, just never hardcode colors.
 - Language follows the reply. Hebrew content (tested 2026-10-28):
   - `<html dir="rtl" lang="he">`, `ph-arrow-left` instead of `ph-arrow-right`, Mermaid `flowchart RL`.
+  - Pattern files: `sequence.html` flips its arrows and Back / Next by itself, and `bento-timeline.html` uses logical properties, so time runs right to left. In `before-after.html`, swap the arrows to `ph-arrow-left`.
   - Inline code and paths get `dir="ltr"` so they don't flip.
   - A long path or identifier never sits mid-sentence in Hebrew (the sentence order breaks). Give it its own row: icon + `<code dir="ltr">` on one line, the Hebrew line under it.
   - No `~` before numbers (bidi moves it to the wrong side). Write `כ-25 דק׳`.
@@ -175,8 +214,8 @@ No "Here's a visual overview" before a render. No text restating what the render
 
 ## Shape of a visual reply
 
-1. **Render 1:** the result at a glance (status row + up to 5 cards). Steps that have code get badges ①②③.
-2. **Render 2** (only if needed): flow, options, or progress.
+1. **Render 1:** the result at a glance: status row, context line, then the shape that fits the answer (cards, before/after, timeline, option meters). Steps that have code get badges ①②③.
+2. **Render 2** (only if needed): a flow, a sequence, options, or progress.
 3. **Final reply text:** the code blocks, each labeled with its badge. Nothing else.
 4. **Last line, plain text:** the one next action.
 
@@ -203,3 +242,5 @@ Length follows the content. One or two renders is typical. If an answer needs mo
 6. Is there text before or after a render that restates it? Delete it.
 7. Does the last line name one concrete next action?
 8. Is there a question inside a render? Move it to the ask tool, with full context in the question and a description on every option.
+9. Did the shape come from what the answer is (see "Pick the shape"), or from habit?
+10. If it's interactive: does the first state carry the whole answer, and did you preview every state?
